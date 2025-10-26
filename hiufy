@@ -1,0 +1,116 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+
+-- Crear GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DB_Hub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = PlayerGui
+
+-- Crear marco principal
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 220, 0, 270)
+Frame.Position = UDim2.new(0.05, 0, 0.3, 0)
+Frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Frame.BorderSizePixel = 0
+Frame.Active = true
+Frame.Draggable = true
+Frame.Parent = ScreenGui
+
+-- Título
+local Title = Instance.new("TextLabel")
+Title.Parent = Frame
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "DB Hub"
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 22
+
+-- Función para crear botones
+local function createButton(text, posY)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -20, 0, 40)
+	btn.Position = UDim2.new(0, 10, 0, posY)
+	btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+	btn.TextColor3 = Color3.new(1, 1, 1)
+	btn.Font = Enum.Font.Gotham
+	btn.TextSize = 18
+	btn.Text = text
+	btn.AutoButtonColor = true
+	btn.Parent = Frame
+	return btn
+end
+
+-- Crear botones
+local spedBtn = createButton("Sped", 50)
+local guardarBtn = createButton("Guardar", 100)
+local irBtn = createButton("Ir", 150)
+local traspasarBtn = createButton("Traspasar", 200)
+
+-- Variables de estado
+local savedPos = nil
+local noclip = false
+
+-- Función Sped
+spedBtn.MouseButton1Click:Connect(function()
+	local char = player.Character or player.CharacterAdded:Wait()
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = 200
+		hum.JumpPower = 200
+	end
+end)
+
+-- Función Guardar
+guardarBtn.MouseButton1Click:Connect(function()
+	local char = player.Character or player.CharacterAdded:Wait()
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if hrp then
+		savedPos = hrp.Position
+		guardarBtn.Text = "Guardado ✔"
+		task.wait(1)
+		guardarBtn.Text = "Guardar"
+	end
+end)
+
+-- Función Ir
+irBtn.MouseButton1Click:Connect(function()
+	if savedPos then
+		local char = player.Character or player.CharacterAdded:Wait()
+		local hrp = char:FindFirstChild("HumanoidRootPart")
+		if hrp then
+			hrp.CFrame = CFrame.new(savedPos + Vector3.new(0, 3, 0))
+		end
+	else
+		irBtn.Text = "Sin posición ❌"
+		task.wait(1.5)
+		irBtn.Text = "Ir"
+	end
+end)
+
+-- Función Traspasar
+traspasarBtn.MouseButton1Click:Connect(function()
+	noclip = not noclip
+	if noclip then
+		traspasarBtn.Text = "Traspasar (ON)"
+	else
+		traspasarBtn.Text = "Traspasar (OFF)"
+	end
+end)
+
+-- Ciclo Noclip
+RunService.Stepped:Connect(function()
+	if noclip then
+		local char = player.Character
+		if char then
+			for _, part in ipairs(char:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.CanCollide = false
+				end
+			end
+		end
+	end
+end)
